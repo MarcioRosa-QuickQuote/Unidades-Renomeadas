@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unidades Renomeadas</title>
+
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#f4f4f4;
+  margin:0;
+  padding:15px;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+  background:#fff;
+  border-radius:14px;
+  padding:16px;
+}
+
+h2{
+  text-align:center;
+  margin-top:0;
+}
+
+#busca{
+  width:100%;
+  box-sizing:border-box;
+  padding:13px;
+  border:1px solid #ccc;
+  border-radius:10px;
+  margin-bottom:15px;
+  font-size:16px;
+}
+
+.header,
+.card{
+  display:grid;
+  grid-template-columns:1fr 1fr 55px;
+  gap:10px;
+  align-items:center;
+}
+
+.header{
+  font-weight:bold;
+  padding:10px;
+  border-bottom:2px solid #ddd;
+}
+
+.card{
+  background:#fff;
+  border:1px solid #ddd;
+  border-radius:10px;
+  padding:12px;
+  margin-bottom:10px;
+}
+
+.antigo{
+  color:#666;
+}
+
+.novo{
+  font-weight:bold;
+  color:#111;
+}
+
+.copy-btn{
+  border:none;
+  border-radius:8px;
+  background:#eee;
+  padding:10px;
+  cursor:pointer;
+  font-size:18px;
+}
+
+.copy-btn:hover{
+  background:#ddd;
+}
+
+.toast{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#222;
+  color:#fff;
+  padding:12px 18px;
+  border-radius:10px;
+  opacity:0;
+  transition:.3s;
+  z-index:9999;
+}
+
+.toast.show{
+  opacity:1;
+  bottom:40px;
+}
+
+@media(max-width:700px){
+  .header{
+    display:none;
+  }
+
+  .card{
+    display:block;
+    padding:14px;
+  }
+
+  .antigo{
+    margin-bottom:12px;
+  }
+
+  .antigo::before{
+    content:"Nome antigo:";
+    display:block;
+    font-weight:bold;
+    color:#444;
+    margin-bottom:4px;
+  }
+
+  .novo::before{
+    content:"Nome novo:";
+    display:block;
+    font-weight:bold;
+    color:#111;
+    margin-bottom:4px;
+  }
+
+  .copy-btn{
+    width:100%;
+    margin-top:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Unidades Renomeadas</h2>
+
+  <input id="busca" type="text" placeholder="Buscar unidade...">
+
+  <div class="header">
+    <div>Nome antigo</div>
+    <div>Nome novo</div>
+    <div></div>
+  </div>
+
+  <div id="lista"></div>
+</div>
+
+<div id="toast" class="toast">Copiado!</div>
+
+<script>
+const unidades = [
+  ["Divisão de Apoio Técnico Jurídico da Presidência - DIAPR", "Coordenadoria de Expediente e Informação - COEI"],
+  ["Serviço de Publicação Oficial", "Gerência de Publicação Oficial"],
+  ["Departamento de Comunicação - DECOM", "Coordenadoria de Comunicação - COCOM"],
+  ["Coordenadoria de Cerimonial", "Assessoria de Gestão de Eventos e Cerimonial"],
+  ["Coordenadoria de Imprensa", "Assessoria de Gestão de Conteúdo Institucional e Relações com a Imprensa"],
+  ["Departamento de Planejamento, Gestão e Estatística - DEPGE", "Coordenadoria de Planejamento, Gestão e Estatística - COPGE"],
+  ["Coordenadoria de Controle de Indicadores e Metas", "Assessoria de Controle de Indicadores e Metas"],
+  ["Coordenadoria de Estatística", "Assessoria de Estatística"],
+  ["Coordenadoria de Gestão de Processos e Riscos do DEPGE", "Assessoria de Gestão de Processos e Riscos"],
+  ["Coordenadoria de Gestão Estratégica", "Assessoria de Gestão Estratégica"],
+  ["Coordenadoria de Gestão Sustentável", "Assessoria de Gestão Sustentável"],
+
+  ["Secretaria da 1ª Câmara Cível Isolada", "Secretaria das Turmas de Direito Público e de Direito Privado"],
+  ["Secretaria da 2ª Câmara Cível Isolada", "Coordenadoria de Julgamento das Turmas de Direito Público e de Direito Privado"],
+  ["Secretaria da 3ª Câmara Cível Isolada", "Coordenadoria de Atendimento das Turmas de Direito Público e de Direito Privado"],
+  ["Secretaria da 4ª Câmara Cível Isolada", "Coordenadoria de Cumprimento das Turmas de Direito Público e de Direito Privado"],
+  ["Secretaria da 5ª Câmara Cível Isolada", "Coordenadoria de Movimentação das Turmas de Direito Público e de Direito Privado"],
+
+  ["Secretaria da 2ª Turma de Direito Penal", "Secretaria das Turmas de Direito Penal"],
+  ["Secretaria da 1ª Turma de Direito Penal", "Coordenadoria de Atendimento e Movimentação Processual das Turmas de Direito Penal"],
+  ["Secretaria da 3ª Turma de Direito Penal", "Coordenadoria de Cumprimento e de Sessões de Julgamento das Turmas de Direito Penal"],
+
+  ["Serviço de Correições, Movimentação e Vitaliciamento de Magistrados - CGJ", "Gerência de Correições, Movimentação e Vitaliciamento de Magistrados - CGJ"],
+  ["Serviço de Registro, Acompanhamento e Controle da Atividade Extrajudicial - CGJ", "Gerência de Registro, Acompanhamento e Controle da Atividade Extrajudicial - CGJ"],
+  ["Serviço Disciplinar da Corregedoria-Geral de Justiça", "Gerência Disciplinar da Corregedoria-Geral de Justiça"],
+
+  ["Secretaria da 1ª Câmara Cível Isolada", "Secretaria Geral da UPJ das Turmas de Direito Público e de Direito Privado"],
+  ["Secretaria da 2ª Turma de Direito Penal", "Secretaria Geral da UPJ das Turmas de Direito Penal"],
+
+  ["Secretaria Geral da Escola Judicial do Pará", "Secretaria Executiva"],
+  ["Departamento Acadêmico - EJPA", "Coordenadoria de Gestão Acadêmica"],
+  ["Divisão de Cursos e Programação - EJPA", "Divisão de Recursos Tecnológicos Educacionais"],
+  ["Serviço de Informática - EJPA", "Gerência de Recursos Tecnológicos Educacionais"],
+  ["Departamento de Ensino e Pesquisa - EJPA", "Coordenadoria de Desenvolvimento Educacional"],
+  ["Serviço de Apoio Pedagógico - EJPA", "Gerência de Apoio Pedagógico"],
+  ["Serviço de Ensino e Pesquisa - EJPA", "Gerência de Graduação e Pós-Graduação"],
+  ["Departamento Administrativo / Financeiro - EJPA", "Coordenadoria de Apoio Institucional"],
+  ["Seção de Pesquisa Bibliográfica - EJPA", "Gerência de Biblioteca"],
+
+  ["Divisão de Registro de Acórdãos e Jurisprudência", "Divisão de Jurisprudência"],
+  ["Divisão de Taquigrafia", "Divisão de Apoio às Sessões de Julgamento"],
+  ["Departamento de Documentação e Informação", "Coordenadoria de Documentação e Informação"],
+  ["Serviço de Museu e Documentação Histórica", "Gerência de Museu e Documentação Histórica"],
+
+  ["Assessoria Jurídico Administrativa", "Assessoria Jurídica"],
+  ["Departamento de Patrimônio e Serviços", "Coordenadoria de Gestão de Patrimônio e Serviços"],
+  ["Divisão de Serviços Gerais", "Divisão de Serviços"],
+  ["Serviço de Controle da Frota do Poder Judiciário", "Gerência de Frota"],
+  ["Serviço de Almoxarifado de Bens Móveis", "Gerência de Logística de Materiais"],
+  ["Divisão de Bens Patrimoniais", "Divisão de Bens e Materiais"],
+  ["Serviço de Controle de Bens Patrimoniais", "Gerência de Registro e Controle Patrimonial"],
+  ["Coordenadoria de Convênios e Contratos", "Coordenadoria de Planejamento e Gestão de Contratações e Convênios"],
+  ["Serviço de Gestão e Cotação de Preços de Serviços Gerais", "Gerência de Análise de Preços"],
+  ["Serviço de Licitações", "Divisão de Seleção de Fornecedores"],
+  ["Serviço de Elaboração", "Gerência de Formalização de Contratos"],
+  ["Serviço de Acompanhamento de Contratos", "Gerência de Monitoramento de Contratos"],
+  ["Serviço de Acompanhamento", "Gerência de Monitoramento de Parcerias"],
+
+  ["Divisão de Administração de Pessoal", "Divisão de Registros, Benefícios e Informações"],
+  ["Serviço de Cadastro de Servidores da Capital - SOCSC", "Gerência de Admissão e Vacância"],
+  ["Serviço de Processos Administrativos", "Gerência de Movimentação"],
+  ["Serviço de Aposentados e Pensionistas", "Gerência de Benefícios"],
+  ["Coordenadoria de Administração de Pessoal e Pagamento", "Coordenadoria de Pagamento"],
+  ["Divisão de Pagamento", "Divisão de Processamento"],
+  ["Serviço de Pagamento de Servidores - SOPSE", "Gerência de Lançamento"],
+  ["Serviço de Avaliação de Frequência de Servidores - SOAVF", "Gerência de Frequência"],
+  ["Serviço de Diárias e Passagens Aéreas", "Gerência de Diárias e Passagens"],
+  ["Divisão de Desenvolvimento e Avaliação de Pessoal", "Divisão de Acompanhamento e Gestão de Desempenho"],
+  ["Serviço de Avaliação de Desempenho", "Gerência de Apoio ao Desenvolvimento Profissional"],
+  ["Serviço de Apoio Psicossocial", "Gerência de Apoio Psicossocial"],
+  ["Serviço Médico", "Gerência de Suporte Médico"],
+  ["Serviço Odontológico", "Gerência de Suporte Odontológico"],
+
+  ["Divisão de Projetos - SEA", "Coordenadoria de Projetos"],
+  ["Serviço de Desenvolvimento de Projetos", "Divisão de Desenvolvimento de Projetos"],
+  ["Serviço de Planejamento e Orçamento", "Divisão de Planejamento e Orçamento"],
+  ["Divisão de Obras - SEA", "Coordenadoria de Obras"],
+  ["Divisão de Manutenção - SEA", "Coordenadoria de Manutenção"],
+  ["Serviço de Manutenção Predial - SEA", "Divisão de Manutenção Predial"],
+  ["Serviço de Manutenção de Equipamentos e Instalações - SEA", "Divisão de Manutenção de Equipamentos e Instalações"],
+
+  ["Divisão de Segurança da Informação", "Divisão de Defesa e Monitoramento Cibernético"],
+  ["Serviço de Conformidade de Processos de TIC", "Gerência de Conformidade de Processos de TIC"],
+  ["Serviço de Escritório de Projetos de TIC", "Gerência de Escritório de Projetos de TIC"],
+  ["Serviço de Suporte Tecnológico a Eventos e Audiências", "Gerência de Suporte Tecnológico a Eventos e Audiências"],
+  ["Serviço de Manutenção de Ativos Tecnológicos", "Gerência de Manutenção de Ativos Tecnológicos"],
+
+  ["Assessoria Técnico-Jurídica da Secretaria de Planejamento", "Assessoria Técnica e de Governança"],
+  ["Coordenadoria de Depósitos Judiciais", "Núcleo de Depósitos Judiciais"],
+  ["Coordenadoria de Orçamento", "Coordenadoria de Planejamento e Orçamento"],
+  ["Serviço de Acompanhamento de Execução Orçamentária", "Gerência de Monitoramento de Execução Orçamentária"],
+  ["Departamento Financeiro", "Coordenadoria Financeira"],
+  ["Serviço de Prestação de Contas", "Gerência de Prestação de Contas"],
+  ["Serviço Operacional de Contabilidade", "Gerência de Conciliação Bancária"],
+  ["Serviço de Suprimento de Fundos", "Gerência de Suprimento de Fundos"],
+  ["Serviço de Empenho e Crédito", "Gerência de Empenho"],
+  ["Serviço de Execução de Pagamento", "Gerência de Pagamento"],
+  ["Coordenadoria Geral de Arrecadação", "Coordenadoria de Arrecadação"],
+
+  ["Núcleo Estratégico de Governança de Auditoria e Risco", "Assessoria de Governança de Auditoria e Risco"],
+
+  ["Central de Mandados do Fórum Criminal", "Central de Mandados Unificada da Comarca da Capital"],
+  ["Chefe do Serviço de Depósitos de Armas e Bens Apreendidos", "Chefe do Serviço de Depósitos de Bens Apreendidos"]
+];
+
+const lista = document.getElementById("lista");
+const busca = document.getElementById("busca");
+const toast = document.getElementById("toast");
+
+function renderizar(filtro = "") {
+  lista.innerHTML = "";
+
+  const termo = filtro.toLowerCase();
+
+  unidades
+    .filter(item =>
+      item[0].toLowerCase().includes(termo) ||
+      item[1].toLowerCase().includes(termo)
+    )
+    .forEach(item => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const antigo = document.createElement("div");
+      antigo.className = "antigo";
+      antigo.textContent = item[0];
+
+      const novo = document.createElement("div");
+      novo.className = "novo";
+      novo.textContent = item[1];
+
+      const botao = document.createElement("button");
+      botao.className = "copy-btn";
+      botao.textContent = "📋";
+      botao.onclick = () => copiar(item[1]);
+
+      card.appendChild(antigo);
+      card.appendChild(novo);
+      card.appendChild(botao);
+
+      lista.appendChild(card);
+    });
+}
+
+function copiar(texto) {
+  navigator.clipboard.writeText(texto).then(() => {
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 1500);
+  });
+}
+
+busca.addEventListener("input", function() {
+  renderizar(this.value);
+});
+
+renderizar();
+</script>
+
+</body>
+</html>
